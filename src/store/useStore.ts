@@ -41,6 +41,7 @@ interface StoreState {
   ) => Promise<Session | undefined>;
   addTime: (id: string, extraMinutes: number, extraAmount: number) => Promise<void>;
   endSession: (id: string) => Promise<void>;
+  updatePayment: (id: string, paymentStatus: PaymentStatus, paymentMethod?: PaymentMethod) => Promise<void>;
 }
 
 function normalizeSession(session: ApiSession): Session {
@@ -120,6 +121,17 @@ export const useStore = create<StoreState>((set, get) => ({
   endSession: async (id) => {
     try {
       await request(`/api/sessions/${id}/finish`, { method: 'POST' });
+      await get().loadSessions();
+    } catch (error) {
+      set({ error: error instanceof Error ? error.message : 'Erro desconhecido.' });
+    }
+  },
+  updatePayment: async (id, paymentStatus, paymentMethod) => {
+    try {
+      await request(`/api/sessions/${id}/payment`, {
+        method: 'POST',
+        body: JSON.stringify({ paymentStatus, paymentMethod }),
+      });
       await get().loadSessions();
     } catch (error) {
       set({ error: error instanceof Error ? error.message : 'Erro desconhecido.' });

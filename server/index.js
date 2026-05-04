@@ -159,6 +159,21 @@ async function handleApi(request, response) {
     return;
   }
 
+  const paymentMatch = url.pathname.match(/^\/api\/sessions\/([^/]+)\/payment$/);
+  if (request.method === 'POST' && paymentMatch) {
+    const body = await parseBody(request);
+    const session = sessions.find((item) => item.id === paymentMatch[1]) || history.find((item) => item.id === paymentMatch[1]);
+    if (!session) {
+      json(response, 404, { error: 'Sessão não encontrada.' });
+      return;
+    }
+
+    session.paymentStatus = body.paymentStatus || session.paymentStatus;
+    session.paymentMethod = body.paymentMethod || session.paymentMethod;
+    json(response, 200, session);
+    return;
+  }
+
   json(response, 404, { error: 'Rota não encontrada.' });
 }
 

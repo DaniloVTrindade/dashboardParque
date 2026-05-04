@@ -12,8 +12,6 @@ export default function Summary() {
   
   const options = [
     { mins: 15, price: 15 },
-    { mins: 30, price: 30 },
-    { mins: 60, price: 60 },
   ];
 
   const toys: { id: ToyType; name: string }[] = [
@@ -39,24 +37,24 @@ export default function Summary() {
           <p className="text-slate-500 dark:text-slate-400">Quanto tempo de diversão?</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="grid gap-6 mb-8 max-w-md mx-auto">
           {options.map((opt) => (
             <Card 
               key={opt.mins}
               onClick={() => setSelectedTime(opt.mins)}
               className={`cursor-pointer transition-all border-2 ${
                 selectedTime === opt.mins 
-                  ? 'border-teal-500 ring-4 ring-teal-500/20 bg-teal-50/50 dark:bg-teal-950/40' 
-                  : 'border-slate-100 hover:border-teal-200 dark:border-slate-800 dark:hover:border-teal-700'
+                  ? 'border-blue-500 ring-4 ring-blue-500/20 bg-blue-50/50 dark:bg-blue-950/40' 
+                  : 'border-slate-100 hover:border-blue-200 dark:border-slate-800 dark:hover:border-blue-700'
               }`}
             >
               <div className="text-center py-4 relative">
                 {selectedTime === opt.mins && (
-                  <div className="absolute top-0 right-0 bg-teal-500 text-white p-1 rounded-full -mt-2 -mr-2">
+                  <div className="absolute top-0 right-0 bg-blue-500 text-white p-1 rounded-full -mt-2 -mr-2">
                     <Check size={16} />
                   </div>
                 )}
-                <div className="w-16 h-16 mx-auto bg-white rounded-full flex items-center justify-center shadow-sm mb-4 text-teal-600 dark:bg-slate-950">
+                <div className="w-16 h-16 mx-auto bg-white rounded-full flex items-center justify-center shadow-sm mb-4 text-blue-600 dark:bg-slate-950">
                   <Clock size={32} />
                 </div>
                 <h3 className="text-2xl font-bold text-slate-900 mb-1 dark:text-slate-50">{opt.mins} min</h3>
@@ -99,7 +97,7 @@ export default function Summary() {
         <div className="flex justify-center">
           <Button 
             size="xl" 
-            variant="secondary"
+            variant="primary"
             className="w-full max-w-md"
             onClick={handleNext}
           >
@@ -109,8 +107,8 @@ export default function Summary() {
 
         {/* Progress indicators */}
         <div className="flex justify-center gap-2 mt-12">
-          <div className="w-2 h-2 rounded-full bg-teal-500"></div>
-          <div className="w-2 h-2 rounded-full bg-teal-500"></div>
+          <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+          <div className="w-2 h-2 rounded-full bg-blue-500"></div>
           <div className="w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700"></div>
         </div>
       </div>

@@ -1,9 +1,12 @@
 import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { Tablet, MonitorSmartphone } from 'lucide-react';
+import { useAuth } from './store/useAuth';
 
 import AttendantLayout from './pages/Attendant/Layout';
 import Dashboard from './pages/Attendant/Dashboard';
 import Reports from './pages/Attendant/Reports';
+import Users from './pages/Attendant/Users';
+import Login from './pages/Login';
 
 import TotemLayout from './pages/Totem/Layout';
 import Start from './pages/Totem/Start';
@@ -26,7 +29,7 @@ function Home() {
       
       <div className="grid md:grid-cols-2 gap-8 max-w-4xl w-full">
         <Link 
-          to="/attendant"
+          to="/login"
           className="group bg-white rounded-3xl p-8 shadow-sm border border-slate-100 hover:shadow-md hover:border-blue-200 transition-all flex flex-col items-center text-center dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700"
         >
           <div className="w-20 h-20 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
@@ -52,15 +55,19 @@ function Home() {
 }
 
 function App() {
+  const user = useAuth((state) => state.user);
+
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
         
         {/* Attendant Routes */}
-        <Route path="/attendant" element={<AttendantLayout />}>
+        <Route path="/attendant" element={user ? <AttendantLayout /> : <Navigate to="/login" replace />}>
           <Route index element={<Dashboard />} />
           <Route path="reports" element={<Reports />} />
+          <Route path="users" element={user?.role === 'admin' ? <Users /> : <Navigate to="/attendant" replace />} />
         </Route>
 
         {/* Totem Routes */}

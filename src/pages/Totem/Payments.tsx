@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { PixPaymentBox } from '../../components/PixPaymentBox';
 import { useStore } from '../../store/useStore';
 import type { ToyType, PaymentMethod } from '../../store/useStore';
-import { QrCode, CheckCircle2, Loader2, Copy, CreditCard, Wallet, FileText } from 'lucide-react';
+import { QrCode, CheckCircle2, Loader2, CreditCard, Wallet, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Payment() {
@@ -12,36 +13,10 @@ export default function Payment() {
   const addSession = useStore(state => state.addSession);
   const [method, setMethod] = useState<PaymentMethod>('pix');
   const [status, setStatus] = useState<'waiting' | 'processing' | 'success'>('waiting');
-  const [copied, setCopied] = useState(false);
 
   const price = sessionStorage.getItem('totem_price') || '15';
   const duration = sessionStorage.getItem('totem_duration') || '15';
   const toy = (sessionStorage.getItem('totem_toy') as ToyType) || 'cama-elastica';
-
-  const pixKey = "00020126580014br.gov.bcb.pix0136123e4567-e89b-12d3-a456-426614174000520400005303986540515.005802BR5913PlayPark LTDA6009Sao Paulo62070503***63041234";
-
-  const handleCopyPix = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(pixKey);
-      } else {
-        throw new Error('Clipboard API unavailable');
-      }
-    } catch {
-      const textArea = document.createElement('textarea');
-      textArea.value = pixKey;
-      textArea.setAttribute('readonly', '');
-      textArea.style.position = 'fixed';
-      textArea.style.opacity = '0';
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-    }
-
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   // Simulate payment flow
   useEffect(() => {
@@ -122,36 +97,7 @@ export default function Payment() {
                   className="w-full h-full flex items-center justify-center"
                 >
                   {method === 'pix' ? (
-                    <div className="flex flex-col items-center">
-                      {/* Fake QR Code */}
-                      <QrCode size={180} className="text-slate-800 mb-4 dark:text-slate-100" strokeWidth={1} />
-                      
-                      <div className="w-full mt-2">
-                        <p className="text-sm text-slate-500 mb-2 font-medium dark:text-slate-400">Ou copie a chave PIX:</p>
-                        <div className="space-y-3 rounded-xl bg-slate-100 p-3 dark:bg-slate-900">
-                          <textarea
-                            readOnly
-                            value={pixKey}
-                            onFocus={(event) => event.currentTarget.select()}
-                            className="h-24 w-full resize-none rounded-lg border border-slate-200 bg-white p-2 font-mono text-xs text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
-                            aria-label="Chave PIX copia e cola"
-                          />
-                          <Button variant="outline" size="sm" onClick={handleCopyPix} className="w-full gap-2">
-                            {copied ? (
-                              <>
-                                <CheckCircle2 size={16} className="text-green-500" />
-                                Copiado
-                              </>
-                            ) : (
-                              <>
-                                <Copy size={16} />
-                                Copiar chave PIX
-                              </>
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
+                    <PixPaymentBox amount={`${price},00`} compact />
                   ) : method === 'cash' ? (
                     <div className="flex flex-col items-center text-slate-600 dark:text-slate-300">
                       <Wallet size={80} className="mb-4 text-slate-400" />
